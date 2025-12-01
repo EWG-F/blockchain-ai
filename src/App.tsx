@@ -37,7 +37,7 @@ const App = () => {
     // Initialize wallet and blockchain data when the app starts
     console.log("App initialized");
     initializeWallet();
-    
+
     // Try to refresh blockchain data, but handle the error gracefully
     refreshBlockchain().catch(e => {
       console.error("Error refreshing blockchain:", e);

@@ -1,9 +1,8 @@
-
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  Home, Wallet, Activity, Cpu, Send, 
-  Database, Settings, Menu, X, Sun, Moon 
+import {
+  Home, Wallet, Activity, Cpu, Send,
+  Database, Settings, Menu, X, Sun, Moon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useWalletStore } from '@/store/walletStore';
@@ -15,17 +14,17 @@ const Sidebar = () => {
   const location = useLocation();
   const { currentWallet } = useWalletStore();
   const { theme, setTheme } = useTheme();
-  
+
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
   };
-  
+
   const NavItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => {
     const isActive = location.pathname === to;
-    
+
     return (
-      <Link 
-        to={to} 
+      <Link
+        to={to}
         className={cn(
           "flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-200",
           "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
@@ -37,7 +36,7 @@ const Sidebar = () => {
       </Link>
     );
   };
-  
+
   return (
     <>
       {/* Mobile menu button */}
@@ -49,9 +48,9 @@ const Sidebar = () => {
       >
         <Menu size={24} />
       </Button>
-      
+
       {/* Sidebar */}
-      <aside 
+      <aside
         className={cn(
           "bg-sidebar border-r border-sidebar-border transition-all duration-300 h-screen flex flex-col shadow-lg dark:shadow-none",
           isOpen ? "w-64" : "w-16",
@@ -68,17 +67,17 @@ const Sidebar = () => {
             {isOpen && <span className="font-semibold text-sidebar-foreground">Blockchain Finance</span>}
           </div>
           <div className="flex items-center gap-1">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="icon"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent"
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={toggleSidebar}
               className="text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent"
             >
@@ -86,7 +85,7 @@ const Sidebar = () => {
             </Button>
           </div>
         </div>
-        
+
         {/* Navigation */}
         <nav className="flex-1 p-4 space-y-2">
           <NavItem to="/" icon={Home} label="Dashboard" />
@@ -97,7 +96,7 @@ const Sidebar = () => {
           <NavItem to="/explorer" icon={Database} label="Explorer" />
           <NavItem to="/settings" icon={Settings} label="Settings" />
         </nav>
-        
+
         {/* Wallet information */}
         {currentWallet && isOpen && (
           <div className="p-4 border-t border-sidebar-border bg-sidebar-accent/30">
@@ -107,11 +106,11 @@ const Sidebar = () => {
           </div>
         )}
       </aside>
-      
+
       {/* Backdrop for mobile */}
       {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-30 md:hidden" 
+        <div
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
           onClick={toggleSidebar}
         />
       )}

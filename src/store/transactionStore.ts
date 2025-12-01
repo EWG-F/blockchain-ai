@@ -2,7 +2,6 @@
 import { create } from 'zustand';
 import { Transaction } from '../lib/blockchain/types';
 import { signData } from '../lib/blockchain/crypto';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/components/ui/use-toast';
 import { useWalletStore } from './walletStore';
 import { useBlockchainStore } from './blockchainStore';
@@ -22,12 +21,12 @@ export const useTransactionStore = create<TransactionState>(() => ({
       });
       return false;
     }
-    
+
     const fromAddress = currentWallet.publicKey;
     const fromBalance = useBlockchainStore.getState().getWalletBalance(fromAddress);
-    
+
     console.log(`Creating transaction: ${fromAddress} → ${toAddress}, amount: ${amount}, balance: ${fromBalance}`);
-    
+
     if (fromBalance < amount) {
       toast({
         title: "Insufficient Funds",
@@ -36,61 +35,53 @@ export const useTransactionStore = create<TransactionState>(() => ({
       });
       return false;
     }
-    
+
     const transactionData = {
       fromAddress,
       toAddress,
       amount,
       timestamp: Date.now()
     };
-    
+
     const signature = signData(
       JSON.stringify(transactionData),
       currentWallet.privateKey
     );
-    
+
     const transaction: Transaction = {
       ...transactionData,
       signature
     };
-    
+
     try {
-      // Save to Supabase
-      const { error } = await supabase
-        .from('transactions')
-        .insert({
-          from_address: transaction.fromAddress,
-          to_address: transaction.toAddress,
-          amount: transaction.amount,
-          signature: transaction.signature,
-          timestamp: transaction.timestamp,
-        });
-      
-      if (error) {
-        console.error("Database error:", error);
+      // Use local blockchain only (no database)
+      const { blockchain } = await import('../lib/blockchain/blockchain');
+      const success = blockchain.addTransaction(transaction);
+
+      if (!success) {
         toast({
           title: "Transaction Failed",
-          description: "Failed to save transaction. Please try again.",
+          description: "Invalid transaction. Please check the details.",
           variant: "destructive"
         });
         return false;
       }
-      
-      console.log("Transaction created successfully");
+
+      console.log("Transaction added to local blockchain");
       toast({
         title: "Transaction Successful",
         description: `Sent ${amount} coins to ${toAddress.substring(0, 10)}...`,
       });
-      
+
       // Refresh blockchain data
       await useBlockchainStore.getState().refreshBlockchain();
-      
+
       return true;
     } catch (error) {
       console.error('Error creating transaction:', error);
       toast({
         title: "Transaction Error",
-        description: "Could not process the transaction. Server error.",
+        description: "Could not process the transaction.",
         variant: "destructive"
       });
       return false;

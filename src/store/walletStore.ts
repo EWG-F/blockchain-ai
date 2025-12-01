@@ -2,7 +2,6 @@
 import { create } from 'zustand';
 import { Wallet } from '../lib/blockchain/types';
 import { generateKeyPair } from '../lib/blockchain/crypto';
-import blockchainApi from '../lib/api/blockchainApi';
 import { toast } from '@/components/ui/use-toast';
 
 // Forward declaration to avoid circular dependency
@@ -42,20 +41,15 @@ export const useWalletStore = create<WalletState>((set, get) => ({
         privateKey,
         balance: 0
       };
-      
+
       const wallets = [newWallet];
       localStorage.setItem('cryptoWallets', JSON.stringify(wallets));
       set({ wallets, currentWallet: newWallet });
       
-      blockchainApi.createWallet(newWallet).then(() => {
-        console.log("Default wallet saved to backend");
-      }).catch(err => {
-        console.error('Failed to save wallet to backend:', err);
-        toast({
-          title: "Error",
-          description: "Could not save wallet to backend.",
-          variant: "destructive"
-        });
+      console.log("Default wallet created locally");
+      toast({
+        title: "Wallet Created",
+        description: "Your default wallet has been created.",
       });
     }
   },
@@ -67,20 +61,15 @@ export const useWalletStore = create<WalletState>((set, get) => ({
       privateKey,
       balance: 0
     };
-    
+
     const wallets = [...get().wallets, newWallet];
     localStorage.setItem('cryptoWallets', JSON.stringify(wallets));
     set({ wallets, currentWallet: newWallet });
     
-    blockchainApi.createWallet(newWallet).then(() => {
-      console.log("New wallet saved to backend");
-    }).catch(err => {
-      console.error('Failed to save wallet to backend:', err);
-      toast({
-        title: "Error Creating Wallet",
-        description: "Could not save the wallet to the blockchain server.",
-        variant: "destructive"
-      });
+    console.log("New wallet created locally");
+    toast({
+      title: "Wallet Created",
+      description: "Your new wallet has been created successfully.",
     });
   },
 
@@ -96,12 +85,12 @@ export const useWalletStore = create<WalletState>((set, get) => ({
       ...wallet,
       balance: getWalletBalance(wallet.publicKey)
     }));
-    
+
     // Persist to localStorage
     localStorage.setItem('cryptoWallets', JSON.stringify(updatedWallets));
-    
+
     set({ wallets: updatedWallets });
-    
+
     // Update current wallet if exists
     const currentWallet = get().currentWallet;
     if (currentWallet) {

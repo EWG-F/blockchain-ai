@@ -60,11 +60,6 @@ class Blockchain {
 
     // If transaction is not from mining reward, verify signature
     if (transaction.fromAddress !== null) {
-      // Check if address is valid
-      if (!isValidAddress(transaction.fromAddress) || !isValidAddress(transaction.toAddress)) {
-        return false;
-      }
-
       // Verify transaction signature
       const txData = JSON.stringify({
         fromAddress: transaction.fromAddress,
@@ -74,6 +69,7 @@ class Blockchain {
       });
 
       if (!verifySignature(txData, transaction.signature, transaction.fromAddress)) {
+        console.log("Transaction signature verification failed");
         return false;
       }
     }
@@ -106,13 +102,13 @@ class Blockchain {
 
     // Create a new block with pending transactions
     const block = this.createNewBlock(this.pendingTransactions);
-    
+
     // Add the mined block to the chain
     this.chain.push(block);
-    
+
     // Reset pending transactions
     this.pendingTransactions = [];
-    
+
     return block;
   }
 
@@ -124,13 +120,13 @@ class Blockchain {
     const timestamp = Date.now();
     let nonce = 0;
     let hash = '';
-    
+
     // Implement proof of work
     do {
       nonce++;
       hash = calculateBlockHash(timestamp, previousBlock.hash, transactions, nonce);
     } while (hash.substring(0, this.difficulty) !== Array(this.difficulty + 1).join('0'));
-    
+
     // Create the new block
     return {
       timestamp,
@@ -146,7 +142,7 @@ class Blockchain {
    */
   getBalanceOfAddress(address: string): number {
     let balance = 0;
-    
+
     // Loop through all blocks and transactions
     for (const block of this.chain) {
       for (const transaction of block.transactions) {
@@ -154,14 +150,14 @@ class Blockchain {
         if (transaction.fromAddress === address) {
           balance -= transaction.amount;
         }
-        
+
         // If the address is the recipient, add the amount
         if (transaction.toAddress === address) {
           balance += transaction.amount;
         }
       }
     }
-    
+
     return balance;
   }
 
@@ -170,7 +166,7 @@ class Blockchain {
    */
   getTransactionsForAddress(address: string): Transaction[] {
     const transactions: Transaction[] = [];
-    
+
     // Loop through all blocks
     for (const block of this.chain) {
       for (const transaction of block.transactions) {
@@ -180,14 +176,14 @@ class Blockchain {
         }
       }
     }
-    
+
     // Include pending transactions
     for (const transaction of this.pendingTransactions) {
       if (transaction.fromAddress === address || transaction.toAddress === address) {
         transactions.push(transaction);
       }
     }
-    
+
     return transactions;
   }
 
@@ -199,7 +195,7 @@ class Blockchain {
     for (let i = 1; i < this.chain.length; i++) {
       const currentBlock = this.chain[i];
       const previousBlock = this.chain[i - 1];
-      
+
       // Check if the current block's hash is valid
       const currentBlockHash = calculateBlockHash(
         currentBlock.timestamp,
@@ -207,17 +203,17 @@ class Blockchain {
         currentBlock.transactions,
         currentBlock.nonce
       );
-      
+
       if (currentBlock.hash !== currentBlockHash) {
         return false;
       }
-      
+
       // Check if the current block points to the correct previous block
       if (currentBlock.previousHash !== previousBlock.hash) {
         return false;
       }
     }
-    
+
     return true;
   }
 }

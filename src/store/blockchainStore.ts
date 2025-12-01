@@ -2,8 +2,6 @@
 import { create } from 'zustand';
 import { Block, Transaction } from '../lib/blockchain/types';
 import { blockchain } from '../lib/blockchain/blockchain';
-import { supabase } from '@/integrations/supabase/client';
-import blockchainApi from '../lib/api/blockchainApi';
 import { useWalletStore, setWalletBalanceCalculator } from './walletStore';
 import { useMiningStore } from './miningStore';
 import { useTransactionStore } from './transactionStore';
@@ -21,12 +19,12 @@ interface BlockchainState {
 export const useBlockchainStore = create<BlockchainState>((set, get) => ({
   chain: blockchain.getChain(),
   pendingTransactions: [],
-  isConnected: false,
-  
+  isConnected: true, // Always connected to local blockchain
+
   getWalletBalance: (publicKey: string) => {
     const state = get();
     let balance = 0;
-    
+
     // Calculate balance from all transactions
     state.chain.forEach(block => {
       block.transactions.forEach(tx => {
@@ -38,7 +36,7 @@ export const useBlockchainStore = create<BlockchainState>((set, get) => ({
         }
       });
     });
-    
+
     // Also account for pending transactions
     state.pendingTransactions.forEach(tx => {
       if (tx.toAddress === publicKey) {
@@ -48,14 +46,14 @@ export const useBlockchainStore = create<BlockchainState>((set, get) => ({
         balance -= tx.amount;
       }
     });
-    
+
     return balance;
   },
-  
+
   getTransactionsForAddress: (publicKey: string) => {
     const state = get();
     const transactions: Transaction[] = [];
-    
+
     // Get transactions from blocks
     state.chain.forEach(block => {
       block.transactions.forEach(tx => {
@@ -64,77 +62,42 @@ export const useBlockchainStore = create<BlockchainState>((set, get) => ({
         }
       });
     });
-    
+
     // Get pending transactions
     state.pendingTransactions.forEach(tx => {
       if (tx.fromAddress === publicKey || tx.toAddress === publicKey) {
         transactions.push(tx);
       }
     });
-    
+
     return transactions;
   },
-  
+
   refreshBlockchain: async () => {
     try {
-      console.log("Refreshing blockchain data...");
-      
-      // Fetch transactions from Supabase
-      const { data: dbTransactions, error } = await supabase
-        .from('transactions')
-        .select('*')
-        .order('timestamp', { ascending: false });
-      
-      if (error) {
-        console.error('Error fetching transactions:', error);
-        throw error;
-      }
-      
-      // Convert database transactions to blockchain format
-      const transactions: Transaction[] = (dbTransactions || []).map(tx => ({
-        fromAddress: tx.from_address,
-        toAddress: tx.to_address,
-        amount: Number(tx.amount),
-        timestamp: Number(tx.timestamp),
-        signature: tx.signature,
-      }));
-      
-      console.log(`Fetched ${transactions.length} transactions from database`);
-      
-      // Try to fetch blocks from API (for demo purposes)
-      let chain: Block[];
-      try {
-        chain = await blockchainApi.fetchBlocks();
-      } catch {
-        chain = blockchain.getChain();
-      }
-      
-      set({ 
-        chain, 
-        pendingTransactions: transactions,
-        isConnected: true 
+      console.log("Refreshing blockchain data (local mode)...");
+
+      // Use local blockchain only
+      const localChain = blockchain.getChain();
+      const localPending = blockchain.getPendingTransactions();
+
+      set({
+        chain: localChain,
+        pendingTransactions: localPending,
+        isConnected: true
       });
-      
+
       // Update wallet balances
       useWalletStore.getState().updateWalletBalances();
-      
+
       console.log("Blockchain data refresh complete");
     } catch (error) {
       console.error('Error refreshing blockchain data:', error);
-      
-      // Fall back to local blockchain
-      const localChain = blockchain.getChain();
-      
-      set({ 
-        chain: localChain, 
-        pendingTransactions: [],
-        isConnected: false
-      });
-      
+
       toast({
-        title: "Connection Error",
-        description: "Using local blockchain data",
-        variant: "default"
+        title: "Blockchain Error",
+        description: "Could not refresh blockchain data",
+        variant: "destructive"
       });
     }
   }
