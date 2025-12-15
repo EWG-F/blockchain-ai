@@ -46,28 +46,16 @@ A modern blockchain-based financial application built with React, TypeScript, an
 - Node.js 18+ and npm
 - Modern web browser
 
-### Installation
 
-```bash
-# Clone the repository
-git clone <YOUR_GIT_URL>
-cd <YOUR_PROJECT_NAME>
-
-# Install dependencies
-npm install
 
 # Start the development server
+```
 npm run dev
 ```
 
-### Development with Lovable
 
-This project was built with [Lovable](https://lovable.dev), which provides:
-- **Live Editing**: Make changes and see them instantly
-- **AI-Powered Development**: Use natural language to modify your app
-- **Real-time Collaboration**: Share and iterate with your team
 
-Visit your [Lovable Project](https://lovable.dev/projects/dd458b8e-44c6-41ba-8dee-7686ca8b33db) to continue development.
+
 
 ## 📱 Application Structure
 
@@ -97,14 +85,7 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
-## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/dd458b8e-44c6-41ba-8dee-7686ca8b33db) and click on Share -> Publish.
 
-## Can I connect a custom domain to my Lovable project?
 
-Yes it is!
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
