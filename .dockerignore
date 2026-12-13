@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.gitignore
+supabase
+README.md
+bun.lockb
+*.log
+.DS_Store
